@@ -14,6 +14,7 @@ import { assertForeignNumberingCurrent, raiseCounterForForeignNumber } from "./f
 import { bookTakenOverInvoice, postForeignInvoice, createTakenOverInvoice, type TakenOverInvoice } from "./rechnung-uebernehmen.ts";
 import { mitKostenstellen, zugeordnetePositionen } from "./fremdrechnung-kostenstellen.ts";
 import { outgoingTaxDetailsSchema } from "./tax-details.ts";
+import { assertOriginal, originalSatz } from "./fremdrechnung-original.ts";
 import { fremdNummerSchema, looksLikePdf, type NachDemBuchen } from "./fremdsystem.ts";
 import { assertAdoptable } from "./fremdrechnung-pruefung.ts";
 import { minderungVorschlag, type MinderungVorschlag } from "./fremdminderung-vorschlag.ts";
@@ -80,10 +81,10 @@ export type ForeignInvoiceInput = z.input<typeof foreignInvoiceSchema>;
 export type AdoptInput = z.output<typeof foreignInvoiceSchema>;
 
 /** Die Angaben geprüft, so weit es ohne Datenbank geht, mit Fälligkeit, Summen und Positionen */
-export function rechnungsAngaben(raw: ForeignInvoiceInput, pdf: Uint8Array) {
+export function rechnungsAngaben(raw: ForeignInvoiceInput, original: Uint8Array) {
   const input = foreignInvoiceSchema.parse(raw);
   const worte = belegartWorte(input.art);
-  if (!looksLikePdf(pdf)) throw new InvoiceError("Das Original muss ein PDF sein.");
+  assertOriginal(original);
   // Eine Gutschrift nennt oft keine Fälligkeit („Der Betrag wird überwiesen“); sie ist mit ihrem Datum fällig, die Zahlung
   // findet der Bankabgleich über Betrag, Kunde und Verwendungszweck
   const dueDate = input.dueDate ?? (input.art === "gutschrift" ? input.issueDate : null);
@@ -97,7 +98,7 @@ export function rechnungsAngaben(raw: ForeignInvoiceInput, pdf: Uint8Array) {
   const rebuilt = rebuild(input.taxes, input.number, input.art);
   // Wie beim Festschreiben: eine Rechnung über 0 € gibt es nicht (und die Buchung wäre leer)
   if (rebuilt.totals.gross <= 0) throw new InvoiceError("Der Gesamtbetrag muss größer als 0 sein.");
-  return { input, documentType: input.art === "gutschrift" ? input.art : null, dueDate, pdf, ...rebuilt };
+  return { input, documentType: input.art === "gutschrift" ? input.art : null, dueDate, original, ...rebuilt };
 }
 
 /**
@@ -106,7 +107,7 @@ export function rechnungsAngaben(raw: ForeignInvoiceInput, pdf: Uint8Array) {
  */
 export async function bereiteRechnungVor(
   tx: Tx,
-  { input, documentType, dueDate, pdf, priceMode, totals, lines }: ReturnType<typeof rechnungsAngaben>,
+  { input, documentType, dueDate, original, priceMode, totals, lines }: ReturnType<typeof rechnungsAngaben>,
   { xml, umsatzgrenze, sperren }: { xml: string | null; umsatzgrenze: (company: Company) => Promise<void>; sperren: boolean },
 ) {
   const company = await openBooks(tx);
@@ -129,14 +130,11 @@ export async function bereiteRechnungVor(
     taxTreatment: input.taxTreatment,
     exemptionReason: input.exemptionReason,
     taxDetails: input.taxDetails,
-    note:
-      input.art === "gutschrift"
-        ? "Gutschrift des Kunden, aus dem Fremdsystem übernommen; das PDF ist das Original."
-        : "Aus dem Fremdsystem übernommen; das PDF ist das Original.",
+    note: `${input.art === "gutschrift" ? "Gutschrift des Kunden, aus" : "Aus"} dem Fremdsystem übernommen; ${originalSatz(original)}`,
     priceMode,
     totals,
     lines: positionen,
-    pdf,
+    original,
     xml,
     origin: { externalSource: schema.FREMDSYSTEM, externalId: input.number },
     referenzen: {
@@ -177,15 +175,15 @@ export const rechnungsUmsatzgrenze =
 export async function adoptForeignInvoice(
   actor: string,
   raw: ForeignInvoiceInput,
-  pdf: Uint8Array,
+  original: Uint8Array,
   umsatzStand: UmsatzStand,
   xml: string | null = null,
   danach?: NachDemBuchen,
 ): Promise<{ id: string }> {
-  const angaben = rechnungsAngaben(raw, pdf);
+  const angaben = rechnungsAngaben(raw, original);
   const { input, totals } = angaben;
   try {
-    return await postForeignInvoice(actor, pdf, async (tx) => {
+    return await postForeignInvoice(actor, original, async (tx) => {
       const umsatzgrenze = rechnungsUmsatzgrenze(tx, angaben, umsatzStand);
       const { beleg, description } = await bereiteRechnungVor(tx, angaben, { xml, umsatzgrenze, sperren: true });
       // Vor dem ersten Schreiben: erst der Nummernkreis, dann die Hash-Kette (#2569)
@@ -358,6 +356,8 @@ export async function eRechnungZurUebernahme(
   file: { bytes: Uint8Array; filename: string; mimeType: string },
 ): Promise<string | null> {
   const read = await readEInvoice(file).catch(() => null);
+  // Ohne PDF ist die E-Rechnung selbst das Original (#4203); dann muss sie sich lesen lassen
+  if (!read && !looksLikePdf(file.bytes)) throw new InvoiceError("Die XML-Datei ist keine E-Rechnung, die Haben übernehmen kann.");
   if (!read) return null;
   // Nur Rechnungen in Euro: Gutschrift und Fremdwährung warnt schon der Vorschlag, hier wird sie abgelehnt
   if (read.invoice.isCreditNote) throw new InvoiceError("Die E-Rechnung in der Datei ist eine Gutschrift; Haben übernimmt hier nur Rechnungen.");

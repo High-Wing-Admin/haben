@@ -1,4 +1,4 @@
-import { generatedPdf } from "../../erzeugtes-pdf.ts";
+import { generatedPdf, invoiceXml } from "../../erzeugtes-pdf.ts";
 
 /**
  * PDF eines erzeugten Dokuments für das Jahresarchiv: aus der Spalte, sonst aus dem Dokumentenspeicher (#2835). Ist die
@@ -15,6 +15,21 @@ export async function archivePdf(
     return await generatedPdf(row.pdf, row.sha256);
   } catch (error) {
     problems.push(`${label}: PDF nicht lesbar – ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  }
+}
+
+/** Das XML einer Rechnung; eine fehlende oder beschädigte Originaldatei hält den Export nicht auf */
+export async function archiveXml(
+  row: { xml: string | null; xmlFileSha256: string | null } | undefined,
+  label: string,
+  problems: string[],
+): Promise<Buffer | null> {
+  if (!row) return null;
+  try {
+    return await invoiceXml(row);
+  } catch (error) {
+    problems.push(`${label}: XML nicht lesbar – ${error instanceof Error ? error.message : String(error)}`);
     return null;
   }
 }

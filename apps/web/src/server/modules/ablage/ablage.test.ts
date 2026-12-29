@@ -149,6 +149,7 @@ describe.skipIf(!testDatabaseUrl)("Ablage im Archiv (Postgres)", () => {
       pdfSha256: "a".repeat(64),
       xml: "<Invoice/>",
       xmlSha256: "b".repeat(64),
+      xmlFileSha256: null,
       seller: { name: "Müller & Söhne GmbH" },
       previous: null,
     };

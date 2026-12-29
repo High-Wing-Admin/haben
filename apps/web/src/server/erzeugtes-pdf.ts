@@ -25,6 +25,14 @@ export async function generatedPdf(pdf: Uint8Array | null, sha256: string | null
   return sha256 ? loadFile(sha256) : null;
 }
 
+/**
+ * Das XML einer Rechnung: Ist die Datei selbst das Original (#4203), ihre Bytes aus dem Speicher, sonst der gespeicherte Text
+ */
+export async function invoiceXml(row: { xml: string | null; xmlFileSha256: string | null }): Promise<Buffer | null> {
+  if (row.xmlFileSha256) return loadFile(row.xmlFileSha256);
+  return row.xml ? Buffer.from(row.xml) : null;
+}
+
 /** Das festgeschriebene PDF als Anhang einer E-Mail; die Aufrufer laden nur Zeilen mit PDF oder SHA-256 */
 export async function generatedPdfAttachment(filename: string, row: { pdf: Uint8Array | null; pdfSha256: string | null }) {
   return { filename, content: (await generatedPdf(row.pdf, row.pdfSha256))!, contentType: "application/pdf" };

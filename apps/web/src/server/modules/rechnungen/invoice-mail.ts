@@ -19,7 +19,7 @@ import { gemahnteFaelligkeit } from "./ratenzahlung.ts";
 import { type MailDocument, type SeenMail, sendByHand } from "./scheduled-mail.ts";
 import { quoteFilename } from "./quotes.ts";
 import { ansprechpartnerEmailOf, empfaengerMitQuelle } from "./mail-empfaenger.ts";
-import { generatedPdf, generatedPdfAttachment } from "../../erzeugtes-pdf.ts";
+import { generatedPdf, generatedPdfAttachment, invoiceXml } from "../../erzeugtes-pdf.ts";
 import { assertNotHeld } from "./dunning-hold.ts";
 import { today as serverToday } from "../../today.ts";
 
@@ -113,9 +113,8 @@ export async function invoiceAttachments(invoice: typeof schema.invoices.$inferS
   const pdf = await generatedPdf(invoice.pdf, invoice.pdfSha256);
   if (pdf) attachments.push({ filename: invoiceFilename(invoice, "pdf"), content: pdf, contentType: "application/pdf" });
   // ZUGFeRD trägt das XML im PDF; XRechnung braucht es als eigene Datei
-  if (invoice.xml && invoice.format !== "zugferd") {
-    attachments.push({ filename: invoiceFilename(invoice, "xml"), content: invoice.xml, contentType: "application/xml" });
-  }
+  const xml = invoice.format !== "zugferd" ? await invoiceXml(invoice) : null;
+  if (xml) attachments.push({ filename: invoiceFilename(invoice, "xml"), content: xml, contentType: "application/xml" });
   return attachments;
 }
 
