@@ -1,3 +1,4 @@
+import { sniff } from "../../storage.ts";
 import { addDays, belegartWorte, type EuConsumerDetails, leistungsdatum, SELF_BILLED_INVOICE, TAX_TREATMENT_KEYS, type TaxTreatment } from "@haben/core";
 import { parseEInvoiceXml, readEInvoice } from "@haben/dokumente";
 import { eq } from "drizzle-orm";
@@ -14,7 +15,7 @@ import { assertForeignNumberingCurrent, raiseCounterForForeignNumber } from "./f
 import { bookTakenOverInvoice, postForeignInvoice, createTakenOverInvoice, type TakenOverInvoice } from "./rechnung-uebernehmen.ts";
 import { mitKostenstellen, zugeordnetePositionen } from "./fremdrechnung-kostenstellen.ts";
 import { outgoingTaxDetailsSchema } from "./tax-details.ts";
-import { assertOriginal, originalSatz } from "./fremdrechnung-original.ts";
+import { assertOriginal, ausgangsDateiProblem, originalSatz } from "./fremdrechnung-original.ts";
 import { fremdNummerSchema, looksLikePdf, type NachDemBuchen } from "./fremdsystem.ts";
 import { assertAdoptable } from "./fremdrechnung-pruefung.ts";
 import { minderungVorschlag, type MinderungVorschlag } from "./fremdminderung-vorschlag.ts";
@@ -254,6 +255,9 @@ export async function foreignInvoiceProposal(
   angaben: Record<string, unknown> | null = null,
   startInHaben?: StartInHaben,
 ): Promise<ForeignInvoiceProposal> {
+  // Eine XML ohne E-Rechnung ließe sich auch von Hand nicht übernehmen (#4203)
+  const problem = sniff(file.bytes)?.kind === "xml" ? await ausgangsDateiProblem(file) : null;
+  if (problem) throw new InvoiceError(problem);
   return proposalOfRead(await readForeignFile(file), angaben, startInHaben);
 }
 

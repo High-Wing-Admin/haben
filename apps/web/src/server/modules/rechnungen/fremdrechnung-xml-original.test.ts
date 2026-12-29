@@ -167,4 +167,13 @@ describe.skipIf(!testDatabaseUrl)("Fremde Ausgangsrechnung als XML übernehmen (
     });
     await expect(tausch).rejects.toThrow();
   }, 30_000);
+
+  it("lädt bei XML ohne E-Rechnung nicht zur Eingabe von Hand ein, die beim Übernehmen scheitern muss", async () => {
+    await expect(foreign.foreignInvoiceProposal(datei("<kontoauszug/>"))).rejects.toThrow(/keine E-Rechnung|nur als PDF oder E-Rechnung/);
+  }, 30_000);
+
+  it("hält eine XML nicht für ein PDF, nur weil sie mit einem Kommentar beginnt, der %PDF- nennt", async () => {
+    const { looksLikePdf } = await import("./fremdsystem.ts");
+    expect(looksLikePdf(new TextEncoder().encode("<!-- %PDF-1.7 --><rsm:CrossIndustryInvoice/>"))).toBe(false);
+  });
 });
