@@ -4,7 +4,7 @@ import { readForeignInvoice } from "../server/functions/fremdrechnung.ts";
 import { dateiOf } from "./postfach-ausgang-helfer.ts";
 
 /** Das offene Fenster; `geladen` fehlt, solange die Datei noch gelesen wird */
-export type Darstellung = { titel: string; geladen: { file: File; eRechnung: ERechnungDarstellung | null } | null };
+export type Darstellung = { lauf: number; titel: string; geladen: { file: File; eRechnung: ERechnungDarstellung | null } | null };
 
 /** „Ansehen“ einer wartenden XML-Rechnung (#4203): die Datei laden und ihre Darstellung lesen lassen, gespeichert wird nichts */
 export function useDarstellung(setError: (meldung: string | null) => void) {
@@ -15,14 +15,14 @@ export function useDarstellung(setError: (meldung: string | null) => void) {
   async function darstellen(id: string, titel: string) {
     const meiner = ++lauf.current;
     setError(null);
-    setDarstellung({ titel, geladen: null });
+    setDarstellung({ lauf: meiner, titel, geladen: null });
     try {
       const file = await dateiOf(id);
       const formular = new FormData();
       formular.set("file", file);
       formular.set("postfach", id);
       const { eRechnung } = await readForeignInvoice({ data: formular });
-      if (meiner === lauf.current) setDarstellung({ titel, geladen: { file, eRechnung } });
+      if (meiner === lauf.current) setDarstellung({ lauf: meiner, titel, geladen: { file, eRechnung } });
     } catch (e) {
       if (meiner !== lauf.current) return;
       setDarstellung(null);

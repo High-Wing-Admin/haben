@@ -3,7 +3,7 @@ import { UebernahmeAnsicht } from "./UebernahmeVorschau.tsx";
 import type { Darstellung } from "./use-postfach-darstellung.ts";
 
 /** Eine wartende XML-Rechnung aus „Zu übernehmen“, als Darstellung aus dem XML (#4203) */
-export function PostfachDarstellung({ titel, geladen, onClose }: Darstellung & { onClose: () => void }) {
+export function PostfachDarstellung({ titel, geladen, onClose }: Omit<Darstellung, "lauf"> & { onClose: () => void }) {
   return (
     <PreviewDialog
       label={titel}

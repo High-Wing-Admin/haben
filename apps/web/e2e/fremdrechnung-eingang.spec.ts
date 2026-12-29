@@ -12,7 +12,7 @@ import { axeVerstoesse, CUSTOMERS, durchlaufSeite, einrichten, kontaktAnlegen, k
 import { databaseUrlFuer } from "./durchlaeufe.ts";
 import { datei, formularOeffnen, fremdesPdf, uebernehmen } from "./fremdrechnung-formular.ts";
 import { sitzungAuffrischen } from "./frische-sitzung.ts";
-import { gehe } from "./warten.ts";
+import { abgearbeitet, gehe } from "./warten.ts";
 
 /**
  * Eigener Durchlauf zur Karte „Zu übernehmen“, damit fremdrechnung unter der Grenze der Dauer bleibt (e2e/dauern.ts): PDFs,
@@ -495,7 +495,30 @@ test("Reine E-Rechnung: in „Zu übernehmen“ ansehen, in der Liste direkt her
   await expect(fenster.getByRole("region", { name: "E-Rechnung", exact: true })).toContainText("Netzwerk Hosting GmbH");
   expect(await axeVerstoesse(page)).toEqual([]);
   await fenster.getByRole("button", { name: "Schließen" }).click();
-  await expect(fenster).toBeHidden();
+  await expect(fenster).toHaveCount(0);
+
+  // Sofort die nächste Zeile, während das alte Fenster noch hinausfährt; dann während des Ladens schließen: Die späte Antwort öffnet es nicht wieder
+  let freigeben = () => {};
+  const warten = new Promise<void>((resolve) => {
+    freigeben = resolve;
+  });
+  await page.route("**/_serverFn/**", async (route) => {
+    if (route.request().headers()["content-type"]?.startsWith("multipart/")) await warten;
+    await route.continue();
+  });
+  await liste.getByRole("button", { name: "Weitere Aktionen zu XR-2" }).click();
+  await page.getByRole("menuitem", { name: "Ansehen" }).click();
+  const zweites = page.getByRole("dialog", { name: "E-Rechnung XR-2" });
+  await expect(zweites.getByRole("status")).toHaveText("Vorschau wird geladen …");
+  await zweites.getByRole("button", { name: "Schließen" }).click();
+  // Auch aus dem Dokument, nicht nur unsichtbar
+  await expect(page.locator("dialog.preview-dialog")).toHaveCount(0);
+  const antwort = page.waitForResponse((r) => r.request().headers()["content-type"]?.startsWith("multipart/") ?? false);
+  freigeben();
+  await (await antwort).finished();
+  await abgearbeitet(page, 50);
+  await expect(page.locator("dialog.preview-dialog")).toHaveCount(0);
+  await page.unroute("**/_serverFn/**");
 
   // Die im Test davor übernommene Rechnung steht in der Liste mit einem direkten Knopf für ihre Datei
   await page.goto("/rechnungen");

@@ -75,7 +75,7 @@ export function PostfachAusgang({ eingehend, stand }: { eingehend?: string /** Z
         onDarstellen={(id, titel) => void p.darstellen(id, titel)}
         onVerwerfen={(id) => p.setVerwerfen([id])}
       />
-      {p.darstellung && <PostfachDarstellung {...p.darstellung} onClose={p.darstellungSchliessen} />}
+      {p.darstellung && <PostfachDarstellung key={p.darstellung.lauf} {...p.darstellung} onClose={p.darstellungSchliessen} />}
       <EindeutigeRueckfrage
         geprueft={p.eindeutige}
         fokusDanach={eindeutigeKnopf}
