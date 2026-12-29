@@ -34,7 +34,9 @@ Trägt die Datei eine E-Rechnung, schlägt Haben Nummer, Datum, Fälligkeit, Lei
 
 ### E-Rechnung ohne PDF
 
-Schreibt dein Programm nur XML (XRechnung oder eine andere E-Rechnung nach EN 16931, CII oder UBL), übernimmst du die Datei selbst, auch ein Storno, eine Korrektur oder eine Gutschrift. Gebucht wird wie mit PDF. Haben bewahrt die XML-Datei unverändert auf und zeigt die [Angaben aus ihr](belege-e-rechnung.md#e-rechnung-ansehen); heruntergeladen, verschickt und archiviert wird die Datei selbst. In der Rechnungsliste lädst du sie direkt an der Zeile, unter **Zu übernehmen** siehst du sie dir mit **Ansehen** im Menü an, auf der Seite **Bank** öffnet **E-Rechnung ansehen** die Angaben. Stornierst, korrigierst oder kopierst du sie in Haben, gilt das Format des Kunden wie bei einem neuen Entwurf.
+Schreibt dein Programm nur XML (XRechnung oder eine andere E-Rechnung nach EN 16931, CII oder UBL), übernimmst du die Datei selbst, auch ein Storno, eine Korrektur oder eine Gutschrift. Gebucht wird wie mit PDF. Haben bewahrt die XML-Datei unverändert auf und zeigt die [Angaben aus ihr](belege-e-rechnung.md#e-rechnung-ansehen); heruntergeladen, verschickt und archiviert wird die Datei selbst.
+
+In der Rechnungsliste lädst du sie direkt an der Zeile, unter **Zu übernehmen** siehst du sie dir mit **Ansehen** im Menü an, auf der Seite **Bank** öffnet **E-Rechnung ansehen** die Angaben. Stornierst, korrigierst oder kopierst du sie in Haben, gilt das Format des Kunden wie bei einem neuen Entwurf.
 
 Die Profile MINIMUM und BASIC-WL sind keine E-Rechnung und brauchen das PDF. Die Suche findet sie wie andere Rechnungen, nur nicht über Text aus der Datei.
 
