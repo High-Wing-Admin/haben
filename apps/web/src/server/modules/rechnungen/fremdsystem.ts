@@ -1,9 +1,10 @@
 import { z } from "zod";
 import type { Tx } from "../../db/index.ts";
+import { sniff } from "../../storage.ts";
 
-/** Das Original muss ein PDF sein; die Kennung steht in den ersten Bytes */
+/** Ein PDF trägt die Kennung in den ersten Bytes; ein XML, das sie etwa in einem Kommentar nennt, ist keines (#4203) */
 export function looksLikePdf(bytes: Uint8Array): boolean {
-  return new TextDecoder("latin1").decode(bytes.subarray(0, 1024)).includes("%PDF-");
+  return sniff(bytes)?.kind !== "xml" && new TextDecoder("latin1").decode(bytes.subarray(0, 1024)).includes("%PDF-");
 }
 
 /** Läuft in der Transaktion, die die übernommene Rechnung bucht; wirft sie, entsteht keine Rechnung */

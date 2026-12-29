@@ -138,4 +138,33 @@ describe.skipIf(!testDatabaseUrl)("Fremde Ausgangsrechnung als XML übernehmen (
     await expect(foreign.adoptForeignInvoiceFile(actor, gueltig, datei(minimum), kleinunternehmerStand)).rejects.toThrow(/keine E-Rechnung/);
     expect(await sql`select 1 from invoices`).toHaveLength(0);
   }, 30_000);
+
+  it("ANGRIFF: ein XML mit %PDF- im Kommentar geht nicht als PDF durch", async () => {
+    const contactId = await company("SKR03", "soll");
+    const gueltig = await angaben(contactId, datei(xml));
+    const getarnt = xml.replace(/^(<\?xml[^>]*\?>)?/, "$1<!-- %PDF-1.7 -->");
+    const { id } = await foreign.adoptForeignInvoiceFile(actor, gueltig, datei(getarnt), kleinunternehmerStand);
+    const [row] = await sql`select pdf_sha256, xml_file_sha256, note from invoices where id = ${id}`;
+    expect(row).toMatchObject({ pdf_sha256: null, note: "Aus dem Fremdsystem übernommen; die XML-Datei ist das Original." });
+  }, 30_000);
+
+  it("ANGRIFF: MINIMUM mit %PDF- im Kommentar wird nicht übernommen", async () => {
+    const contactId = await company("SKR03", "soll");
+    const gueltig = await angaben(contactId, datei(xml));
+    const minimum = xml
+      .replace(/(<(?:\w+:)?GuidelineSpecifiedDocumentContextParameter>\s*<(?:\w+:)?ID>)[^<]*/, "$1urn:factur-x.eu:1p0:minimum")
+      .replace(/^(<\?xml[^>]*\?>)?/, "$1<!-- %PDF-1.7 -->");
+    await expect(foreign.adoptForeignInvoiceFile(actor, gueltig, datei(minimum), kleinunternehmerStand)).rejects.toThrow(/keine E-Rechnung/);
+  }, 30_000);
+
+  it("ANGRIFF: das XML-Original einer festgeschriebenen Rechnung lässt sich nicht austauschen", async () => {
+    const contactId = await company("SKR03", "soll");
+    const file = datei(xml);
+    const { id } = await foreign.adoptForeignInvoiceFile(actor, await angaben(contactId, file), file, kleinunternehmerStand);
+    const tausch = sql.begin(async (tx) => {
+      await tx`select set_config('haben.actor', ${actor}, true)`;
+      await tx`update invoices set xml_file_sha256 = ${"0".repeat(64)} where id = ${id}`;
+    });
+    await expect(tausch).rejects.toThrow();
+  }, 30_000);
 });
