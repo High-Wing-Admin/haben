@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { readForeignInvoice } from "../server/functions/fremdrechnung.ts";
 import { discardInboxOutgoing, getInboxOutgoing } from "../server/functions/inbox.ts";
 import type { Read } from "./ForeignInvoiceImport.tsx";
+import { useDarstellung } from "./use-postfach-darstellung.ts";
 import { dateiOf, eingeliefertOf, nummerOf, originalAnsehen, umgeschaltet } from "./postfach-ausgang-helfer.ts";
 import { useEindeutigeUebernahme } from "./use-eindeutige-uebernahme.ts";
 
@@ -15,7 +16,7 @@ const meldung = (e: unknown, sonst: string) => (e instanceof Error ? e.message :
 
 /**
  * Zustand und Aktionen der Karte „Zu übernehmen“ (Postfach, REST-API, Upload, Beleg-Gutschrift): Liste laden, Auswahl, Formular zum Übernehmen
- * (einzeln oder als Reihe), PDF ansehen, Verwerfen; „Alle eindeutigen übernehmen“ aus useEindeutigeUebernahme.
+ * (einzeln oder als Reihe), Datei ansehen, Verwerfen; „Alle eindeutigen übernehmen“ aus useEindeutigeUebernahme.
  */
 export function usePostfachAusgang(stand = 0) {
   const router = useRouter();
@@ -27,6 +28,7 @@ export function usePostfachAusgang(stand = 0) {
   /** Was nach der Rechnung im Formular noch folgt; null: eine einzelne Rechnung, danach geht es zu ihr */
   const [danach, setDanach] = useState<string[] | null>(null);
   const [verwerfen, setVerwerfen] = useState<string[] | null>(null);
+  const ansicht = useDarstellung(setError);
   const eindeutig = useEindeutigeUebernahme({
     nummerFuer: (id, nummer) => nummer ?? nummerOf(liste.find((e) => e.id === id)?.filename ?? ""),
     setBusy,
@@ -124,6 +126,7 @@ export function usePostfachAusgang(stand = 0) {
     setVerwerfen,
     oeffnen,
     ansehen,
+    ...ansicht,
     verwerfenBestaetigt,
     ...eindeutig,
     weiter,

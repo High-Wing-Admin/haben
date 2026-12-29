@@ -122,6 +122,14 @@ describe.skipIf(!testDatabaseUrl)("Fremde Ausgangsrechnung als XML übernehmen (
     expect(storno).toMatchObject({ kind: "storno", format: "zugferd", correctsId: id });
   }, 60_000);
 
+  it("kennzeichnet den offenen Posten für den Bankabgleich als reine XML-Rechnung", async () => {
+    const contactId = await company("SKR03", "soll");
+    const file = datei(xml);
+    const { id } = await foreign.adoptForeignInvoiceFile(actor, await angaben(contactId, file), file, kleinunternehmerStand);
+    const { openItems } = await import("../bank/offene-posten.ts");
+    expect((await openItems()).find((posten) => posten.id === id)).toMatchObject({ nurXml: true });
+  }, 30_000);
+
   it("der Nachlauf sucht in einer XML-Datei keinen PDF-Text", async () => {
     const contactId = await company("SKR03", "soll");
     const file = datei(xml);

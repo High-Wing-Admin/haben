@@ -57,6 +57,7 @@ async function finalInvoiceRows(q: Db | Tx) {
       sellerOrderReference: schema.invoices.sellerOrderReference,
       paymentReference: schema.invoices.paymentReference,
       // Bei abgetretenen Forderungen ist das eigene Bankkonto kein Ziel für die Kundenzahlung.
+      nurXml: sql<boolean>`${schema.invoices.xmlFileSha256} is not null`.mapWith(Boolean),
       zielIban: sql<string | null>`case when ${schema.invoices.factoring} is null then ${schema.invoices.seller} ->> 'iban' end`,
     })
     .from(schema.invoices)
@@ -225,6 +226,7 @@ export async function openItems(q: Db | Tx = db): Promise<OpenItem[]> {
       currency: inv.currency,
       ...(skonto.length > 0 ? { skonto } : {}),
       ...(mitZielkonto && inv.zielIban ? { zielIban: inv.zielIban } : {}),
+      ...(inv.nurXml ? { nurXml: true } : {}),
     });
   }
   attachSharedOrderReferences(items, invoices, cancelled);

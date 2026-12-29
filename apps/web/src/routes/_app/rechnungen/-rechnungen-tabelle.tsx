@@ -30,10 +30,6 @@ function rechnungMenue(invoice: Rechnungszeile, duplizieren: Zeilenaktionen["onK
     ...(duplizieren && invoice.kind === "rechnung" && invoice.variant === null
       ? [{ key: "duplicate", label: "Kopieren", icon: "plus" as const, onSelect: () => duplizieren(invoice.id) }]
       : []),
-    // Ohne PDF (#4203) steht an der Zeile kein Download; die Datei der Rechnung ist ihr XML
-    ...(invoice.nurXml
-      ? [{ key: "xml-download", label: "XML herunterladen", icon: "download" as const, href: `/api/rechnung/${invoice.id}/xml?download` }]
-      : []),
     ...(loeschen && !invoice.number ? [entwurfLoeschenPunkt(() => loeschen(invoice))] : []),
   ];
 }
@@ -78,6 +74,7 @@ function Zeile({
       <ZeilenAktionen
         name={`${invoice.number ?? "Entwurf"}, ${invoice.customer}`}
         pdfUrl={invoice.nurXml ? undefined : invoice.number ? `/api/rechnung/${invoice.id}/pdf` : `/api/entwurf/rechnung/${invoice.id}`}
+        xmlUrl={invoice.nurXml ? `/api/rechnung/${invoice.id}/xml` : undefined}
         teilen={invoice.number ? rechnungsdateien(invoice) : undefined}
         busy={busy}
         items={rechnungMenue(invoice, onKopieren, onLoeschen)}
