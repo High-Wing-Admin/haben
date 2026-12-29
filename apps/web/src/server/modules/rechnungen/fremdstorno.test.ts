@@ -137,6 +137,29 @@ describe.skipIf(!testDatabaseUrl)("Storno aus dem Fremdsystem übernehmen (Postg
       ]),
     );
 
+  it("Rechnung und Storno als reine XML: die Salden heben sich auf, beide Dateien sind das Original (#4203)", async () => {
+    const contactId = await company("SKR03", "soll");
+    const xml = async (doc: ReturnType<typeof sampleDocument>) => ({
+      bytes: new TextEncoder().encode((await buildEInvoice(doc)).xml),
+      filename: "rechnung.xml",
+      mimeType: "application/xml",
+    });
+    const rechnung = await xml(sampleDocument());
+    const gegen = await xml({ ...sampleDocument({ kind: "storno" }), corrects: { number: "2026-034", issueDate: "2026-10-02" } });
+    await foreign.adoptForeignInvoiceFile(actor, { ...(await foreign.foreignInvoiceProposal(rechnung)), contactId }, rechnung, kleinunternehmerStand);
+    const proposal = await foreign.foreignInvoiceProposal(gegen);
+    await storno.adoptForeignCancellationFile(
+      actor,
+      { invoiceId: proposal.cancels!.invoiceId, number: proposal.number, issueDate: proposal.issueDate },
+      gegen,
+    );
+    expect(await balances()).toEqual({});
+    expect(await sql`select pdf_sha256, note like '%die XML-Datei ist das Original.' as xml from invoices where xml_file_sha256 is not null`).toEqual([
+      { pdf_sha256: null, xml: true },
+      { pdf_sha256: null, xml: true },
+    ]);
+  }, 60_000);
+
   // #3491: Nummern mit Schrägstrich, BT-25 nennt die Rechnung mit Schrägstrich
   it("Storno zu einer Rechnung mit Schrägstrich in der Nummer wird zugeordnet und übernommen", async () => {
     const contactId = await company("SKR03", "soll");
