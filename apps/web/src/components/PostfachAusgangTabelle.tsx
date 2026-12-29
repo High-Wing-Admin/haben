@@ -13,7 +13,7 @@ type Props = {
   onUebernehmen: (id: string) => void;
   onAnsehen: (id: string) => void;
   /** Darstellung einer XML-Datei im Fenster (#4203) */
-  onDarstellen: (id: string) => void;
+  onDarstellen: (id: string, titel: string) => void;
   onVerwerfen: (id: string) => void;
 };
 
@@ -63,7 +63,7 @@ export function PostfachAusgangTabelle({ liste, gewaehlt, busy, onAlle, onUmscha
               items={[
                 ...(/\.xml$/i.test(eintrag.filename)
                   ? [
-                      { key: "ansehen", label: "Ansehen", onSelect: () => onDarstellen(eintrag.id) },
+                      { key: "ansehen", label: "Ansehen", onSelect: () => onDarstellen(eintrag.id, `E-Rechnung ${nameOf(eintrag)}`) },
                       { key: "xml", label: "XML herunterladen", onSelect: () => onAnsehen(eintrag.id) },
                     ]
                   : [{ key: "pdf", label: "PDF ansehen", onSelect: () => onAnsehen(eintrag.id) }]),

@@ -1,15 +1,13 @@
 import { PreviewDialog } from "./PreviewDialog.tsx";
-import { nummerOf } from "./postfach-ausgang-helfer.ts";
 import { UebernahmeAnsicht } from "./UebernahmeVorschau.tsx";
-
 import type { Darstellung } from "./use-postfach-darstellung.ts";
 
 /** Eine wartende XML-Rechnung aus „Zu übernehmen“, als Darstellung aus dem XML (#4203) */
-export function PostfachDarstellung({ file, eRechnung, onClose }: Darstellung & { onClose: () => void }) {
+export function PostfachDarstellung({ titel, geladen, onClose }: Darstellung & { onClose: () => void }) {
   return (
     <PreviewDialog
-      label={`Rechnung ${nummerOf(file.name)}`}
-      caption="E-Rechnung"
+      label={titel}
+      caption="XML-Datei"
       onClosing={() => {}}
       onDismissed={() => {}}
       onClose={onClose}
@@ -17,10 +15,14 @@ export function PostfachDarstellung({ file, eRechnung, onClose }: Darstellung & 
       designOpen={false}
       onToggleDesign={() => {}}
     >
-      {eRechnung?.art === "ansicht" ? (
-        <UebernahmeAnsicht file={file} eRechnung={eRechnung} />
+      {!geladen ? (
+        <p className="muted" role="status">
+          Vorschau wird geladen …
+        </p>
+      ) : geladen.eRechnung?.art === "ansicht" ? (
+        <UebernahmeAnsicht file={geladen.file} eRechnung={geladen.eRechnung} />
       ) : (
-        <p className="muted">Für diese Datei gibt es keine Darstellung. Lade die XML-Datei herunter.</p>
+        <p className="muted">Für diese Datei gibt es keine Darstellung. Schließe das Fenster und lade die XML-Datei über das Menü der Zeile herunter.</p>
       )}
     </PreviewDialog>
   );

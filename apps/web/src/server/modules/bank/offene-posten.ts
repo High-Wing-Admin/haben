@@ -73,6 +73,7 @@ async function finalInvoiceRows(q: Db | Tx) {
       buyer: schema.invoices.buyer,
       contactIban: schema.contacts.iban,
       contactBank: schema.contacts.bankverbindungen,
+      nurXml: sql<boolean>`${schema.invoices.xmlFileSha256} is not null`.mapWith(Boolean),
       externalId: schema.invoices.externalId,
       buyerOrderReference: schema.invoices.buyerOrderReference,
       sellerOrderReference: schema.invoices.sellerOrderReference,
@@ -255,6 +256,7 @@ export async function openItems(q: Db | Tx = db): Promise<OpenItem[]> {
       partyIbans: bekannteIbans({ iban: storno.contactIban, bankverbindungen: storno.contactBank }),
       // Storno erbt die Bestellnummer der Rechnung (#389): die Erstattung beim Dienstleister findet es darüber
       ...orderReferencesOf(storno, externalIds.get(storno.correctsId!)),
+      ...(storno.nurXml ? { nurXml: true } : {}),
     });
   }
   return [...items, ...(await offeneBelege(q))];

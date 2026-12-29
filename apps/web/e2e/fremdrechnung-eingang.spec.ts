@@ -482,14 +482,16 @@ test("Eine reine E-Rechnung als XML übernehmen: Darstellung statt PDF, die Date
 test("Reine E-Rechnung: in „Zu übernehmen“ ansehen, in der Liste direkt herunterladen (#4203)", async () => {
   const fixture = readFileSync(new URL("../src/test-fixtures/erechnung/cii-prefixes.xml", import.meta.url), "utf8");
   const xml = (nummer: string) => ({ name: `${nummer}.xml`, mimeType: "application/xml", buffer: Buffer.from(fixture.replace("RE-2026/0815", nummer)) });
-  await mitDatenbank((sql) => sql`delete from inbox_outgoing`);
+  await mitDatenbank(async (sql) => {
+    await sql`delete from inbox_outgoing`;
+  });
   await formularOeffnen(page);
   await page.locator("input[type=file]").setInputFiles([xml("XR-1"), xml("XR-2")]);
   const liste = page.getByRole("region", { name: "Zu übernehmen" });
   await expect(liste.getByText("2 offen")).toBeVisible();
   await liste.getByRole("button", { name: "Weitere Aktionen zu XR-1" }).click();
   await page.getByRole("menuitem", { name: "Ansehen" }).click();
-  const fenster = page.getByRole("dialog", { name: "Rechnung XR-1" });
+  const fenster = page.getByRole("dialog", { name: "E-Rechnung XR-1" });
   await expect(fenster.getByRole("region", { name: "E-Rechnung", exact: true })).toContainText("Netzwerk Hosting GmbH");
   expect(await axeVerstoesse(page)).toEqual([]);
   await fenster.getByRole("button", { name: "Schließen" }).click();
