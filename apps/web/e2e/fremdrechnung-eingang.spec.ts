@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -414,7 +415,7 @@ test("Ausgangsrechnung hochladen: mehrere auf einmal warten unter „Zu überneh
     await auswahl.setInputFiles([alsPdf("UP-3.pdf", await fremdesPdf(page, "UP-3"))]);
     await expect(page.getByRole("form", { name: "Angaben zur Rechnung" })).toBeVisible();
     await hineinziehen([{ name: "foto.png", buffer: Buffer.from("kein PDF") }]);
-    await expect(karte.getByRole("alert")).toContainText("foto.png: Ausgangsrechnungen übernimmt Haben nur als PDF.");
+    await expect(karte.getByRole("alert")).toContainText("foto.png: Ausgangsrechnungen übernimmt Haben nur als PDF oder E-Rechnung (XML).");
     await expect(page.getByRole("form", { name: "Angaben zur Rechnung" })).toBeHidden();
 
     // Eine Antwort, die nach einer neuen Auswahl kommt, zählt nicht mehr
@@ -459,6 +460,23 @@ test("Ausgangsrechnung hochladen: mehrere auf einmal warten unter „Zu überneh
     await expect(page.getByText("Hochgeladen:")).toContainText("scan.pdf");
     expect(pageErrors).toEqual([]);
   });
+});
+
+test("Eine reine E-Rechnung als XML übernehmen: Darstellung statt PDF, die Datei bleibt, wie sie ist (#4203)", async () => {
+  const xml = readFileSync(new URL("../src/test-fixtures/erechnung/cii-prefixes.xml", import.meta.url));
+  await formularOeffnen(page);
+  await page.locator("input[type=file]").setInputFiles({ name: "hosting.xml", mimeType: "application/xml", buffer: xml });
+  await expect(page.getByRole("form", { name: "Angaben zur Rechnung" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "E-Rechnung", exact: true })).toContainText("Netzwerk Hosting GmbH");
+  await kundeWaehlen(page, KUNDE);
+  await uebernehmen(page);
+  await expect(page).toHaveURL(/\/rechnungen\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("region", { name: "E-Rechnung", exact: true })).toContainText("Netzwerk Hosting GmbH");
+  await expect(page.getByRole("link", { name: "PDF herunterladen" })).toHaveCount(0);
+  const herunterladen = page.waitForEvent("download");
+  await page.getByRole("link", { name: "XML herunterladen" }).click();
+  expect(readFileSync(await (await herunterladen).path())).toEqual(xml);
+  expect(await axeVerstoesse(page)).toEqual([]);
 });
 
 test("Keine Seitenfehler im ganzen Durchlauf", () => {

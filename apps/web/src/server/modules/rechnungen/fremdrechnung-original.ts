@@ -1,4 +1,4 @@
-import { eRechnungDarstellung } from "@haben/dokumente";
+import { eRechnungDarstellung, readEInvoice } from "@haben/dokumente";
 import { sniff } from "../../storage.ts";
 import { InvoiceError } from "./invoice-error.ts";
 import { looksLikePdf } from "./fremdsystem.ts";
@@ -23,4 +23,16 @@ export async function xmlOriginalFormat(bytes: Uint8Array, xml: string | null): 
   const darstellung = xml ? await eRechnungDarstellung({ bytes, mimeType: "application/xml", filename: "rechnung.xml" }).catch(() => null) : null;
   if (darstellung?.art !== "ansicht" || darstellung.ansicht.keineERechnung) throw new InvoiceError("Die XML-Datei ist keine E-Rechnung, die Haben übernehmen kann.");
   return /<([\w.-]+:)?CrossIndustryInvoice[\s>]/.test(xml!) ? "xrechnung-cii" : "xrechnung-ubl";
+}
+
+/** Was gegen die Datei als wartende Ausgangsrechnung spricht, oder null: PDF, sonst eine lesbare E-Rechnung als XML */
+export async function ausgangsDateiProblem(file: { bytes: Uint8Array; filename: string }): Promise<string | null> {
+  const art = sniff(file.bytes)?.kind;
+  if (art === "pdf") return null;
+  if (art !== "xml") return "Ausgangsrechnungen übernimmt Haben nur als PDF oder E-Rechnung (XML).";
+  const read = await readEInvoice({ ...file, mimeType: "application/xml" }).catch(() => null);
+  return xmlOriginalFormat(file.bytes, read?.xml ?? null).then(
+    () => null,
+    (error: InvoiceError) => error.message,
+  );
 }
