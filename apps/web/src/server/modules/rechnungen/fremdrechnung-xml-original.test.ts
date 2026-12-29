@@ -16,6 +16,8 @@ describe.skipIf(!testDatabaseUrl)("Fremde Ausgangsrechnung als XML übernehmen (
   let contacts: typeof import("../stammdaten/contacts.ts");
   let eRechnung: typeof import("./e-rechnung.ts");
   let storage: typeof import("../../storage.ts");
+  let cancellation: typeof import("./invoice-cancellation.ts");
+  let textebene: typeof import("../textebene/textebene.ts");
   let sql: postgres.Sql;
   const actor = "test-user";
 
@@ -33,6 +35,8 @@ describe.skipIf(!testDatabaseUrl)("Fremde Ausgangsrechnung als XML übernehmen (
     contacts = await import("../stammdaten/contacts.ts");
     eRechnung = await import("./e-rechnung.ts");
     storage = await import("../../storage.ts");
+    cancellation = await import("./invoice-cancellation.ts");
+    textebene = await import("../textebene/textebene.ts");
   }, 30_000);
 
   afterAll(async () => {
@@ -109,6 +113,21 @@ describe.skipIf(!testDatabaseUrl)("Fremde Ausgangsrechnung als XML übernehmen (
     expect(JSON.stringify(darstellung)).toContain("Netzwerk Hosting GmbH");
     expect(JSON.stringify(darstellung)).not.toContain("Ã");
   }, 30_000);
+
+  it("Storno braucht keine E-Mail des Kunden, obwohl die übernommene Datei eine XRechnung ist", async () => {
+    const contactId = await company("SKR03", "soll");
+    const file = datei(xml);
+    const { id } = await foreign.adoptForeignInvoiceFile(actor, await angaben(contactId, file), file, kleinunternehmerStand);
+    const storno = await cancellation.cancelInvoice(actor, id, "2026-10-05");
+    expect(storno).toMatchObject({ kind: "storno", format: "zugferd", correctsId: id });
+  }, 60_000);
+
+  it("der Nachlauf sucht in einer XML-Datei keinen PDF-Text", async () => {
+    const contactId = await company("SKR03", "soll");
+    const file = datei(xml);
+    await foreign.adoptForeignInvoiceFile(actor, await angaben(contactId, file), file, kleinunternehmerStand);
+    expect(await textebene.runDueTextebene()).toMatchObject({ ohneDatei: 0 });
+  }, 60_000);
 
   it("lehnt XML ab, das keine E-Rechnung ist, ebenso MINIMUM", async () => {
     const contactId = await company("SKR03", "soll");

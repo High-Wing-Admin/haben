@@ -6,7 +6,9 @@ import { PreviewDialog } from "../../components/PreviewDialog.tsx";
 import type { Allocation } from "./-bank-daten.ts";
 
 /** Was die Vorschau zeigt: das gespeicherte PDF einer Rechnung oder die Datei eines Belegs */
-export type VorschauZiel = { art: "rechnung"; id: string; uebernommen?: boolean; nurXml?: boolean } | { art: "beleg"; id: string; mimeType: string; filename: string };
+export type VorschauZiel =
+  | { art: "rechnung"; id: string; uebernommen?: boolean; nurXml?: boolean }
+  | { art: "beleg"; id: string; mimeType: string; filename: string };
 
 /** Offene Vorschau: ihr Ziel, der Titel und der Knopf, der den Fokus zurückbekommt */
 export type OffeneVorschau = { ziel: VorschauZiel; titel: string; knopf: HTMLButtonElement };
@@ -58,7 +60,11 @@ export function ZuordnungVorschau({ offen, onClose }: { offen: OffeneVorschau; o
       designOpen={false}
       onToggleDesign={() => {}}
     >
-      {ziel.art === "rechnung" ? <RechnungVorschau id={ziel.id} title={`PDF: ${offen.titel}`} fremd={ziel.uebernommen} nurXml={ziel.nurXml} /> : <BelegVorschau beleg={ziel} />}
+      {ziel.art === "rechnung" ? (
+        <RechnungVorschau id={ziel.id} title={`PDF: ${offen.titel}`} fremd={ziel.uebernommen} nurXml={ziel.nurXml} />
+      ) : (
+        <BelegVorschau beleg={ziel} />
+      )}
     </PreviewDialog>
   );
 }

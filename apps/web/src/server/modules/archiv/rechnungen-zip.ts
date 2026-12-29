@@ -16,10 +16,7 @@ async function rechnungsdateien(id: string): Promise<ListenDatei[]> {
     .where(eq(invoices.id, id));
   const pdf = row && (await generatedPdf(row.pdf, row.sha256));
   const xml = row && row.format !== "zugferd" ? await invoiceXml(row) : null;
-  return [
-    ...(pdf ? [{ endung: "pdf", inhalt: new Uint8Array(pdf) }] : []),
-    ...(xml ? [{ endung: "xml", inhalt: new Uint8Array(xml) }] : []),
-  ];
+  return [...(pdf ? [{ endung: "pdf", inhalt: new Uint8Array(pdf) }] : []), ...(xml ? [{ endung: "xml", inhalt: new Uint8Array(xml) }] : [])];
 }
 
 /**

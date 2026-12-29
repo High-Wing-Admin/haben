@@ -59,7 +59,7 @@ export function PostfachAusgangTabelle({ liste, gewaehlt, busy, onAlle, onUmscha
             <MoreActionsMenu
               label={`Weitere Aktionen zu ${nameOf(eintrag)}`}
               items={[
-                { key: "pdf", label: "PDF ansehen", onSelect: () => onAnsehen(eintrag.id) },
+                { key: "pdf", label: /\.xml$/i.test(eintrag.filename) ? "XML herunterladen" : "PDF ansehen", onSelect: () => onAnsehen(eintrag.id) },
                 { key: "verwerfen", label: "Verwerfen", disabled: busy, onSelect: () => onVerwerfen(eintrag.id) },
               ]}
             />

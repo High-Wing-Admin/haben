@@ -148,11 +148,7 @@ describe.skipIf(!testDatabaseUrl)("Storno aus dem Fremdsystem übernehmen (Postg
     const gegen = await xml({ ...sampleDocument({ kind: "storno" }), corrects: { number: "2026-034", issueDate: "2026-10-02" } });
     await foreign.adoptForeignInvoiceFile(actor, { ...(await foreign.foreignInvoiceProposal(rechnung)), contactId }, rechnung, kleinunternehmerStand);
     const proposal = await foreign.foreignInvoiceProposal(gegen);
-    await storno.adoptForeignCancellationFile(
-      actor,
-      { invoiceId: proposal.cancels!.invoiceId, number: proposal.number, issueDate: proposal.issueDate },
-      gegen,
-    );
+    await storno.adoptForeignCancellationFile(actor, { invoiceId: proposal.cancels!.invoiceId, number: proposal.number, issueDate: proposal.issueDate }, gegen);
     expect(await balances()).toEqual({});
     expect(await sql`select pdf_sha256, note like '%die XML-Datei ist das Original.' as xml from invoices where xml_file_sha256 is not null`).toEqual([
       { pdf_sha256: null, xml: true },

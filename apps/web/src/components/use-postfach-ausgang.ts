@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { readForeignInvoice } from "../server/functions/fremdrechnung.ts";
 import { discardInboxOutgoing, getInboxOutgoing } from "../server/functions/inbox.ts";
 import type { Read } from "./ForeignInvoiceImport.tsx";
-import { dateiOf, eingeliefertOf, nummerOf, pdfAnsehen, umgeschaltet } from "./postfach-ausgang-helfer.ts";
+import { dateiOf, eingeliefertOf, nummerOf, originalAnsehen, umgeschaltet } from "./postfach-ausgang-helfer.ts";
 import { useEindeutigeUebernahme } from "./use-eindeutige-uebernahme.ts";
 
 export type Eintrag = Awaited<ReturnType<typeof getInboxOutgoing>>[number];
@@ -77,7 +77,7 @@ export function usePostfachAusgang(stand = 0) {
 
   async function ansehen(id: string) {
     setError(null);
-    await pdfAnsehen(id).catch((e) => setError(meldung(e, "Die Datei lässt sich nicht öffnen.")));
+    await originalAnsehen(id).catch((e) => setError(meldung(e, "Die Datei lässt sich nicht öffnen.")));
   }
 
   async function verwerfenBestaetigt(ids: string[]) {

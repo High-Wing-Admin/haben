@@ -20,7 +20,10 @@ const location = (id: string) => `/api/v1/rechnungen/extern/${id}`;
 
 const uploadSchema = z
   .object({
-    datei: z.file().optional().describe(`Das Original als PDF, auch ZUGFeRD, höchstens ${MAX_DOCUMENT_MB} MB; statt dessen auch im Feld file`),
+    datei: z
+      .file()
+      .optional()
+      .describe(`Das Original als PDF, auch ZUGFeRD, oder als E-Rechnung in XML, höchstens ${MAX_DOCUMENT_MB} MB; statt dessen auch im Feld file`),
     file: z.file().optional().describe("Wie datei, für Werkzeuge mit festem Feldnamen; nur eines von beiden"),
     angaben: z
       .string()
@@ -31,7 +34,7 @@ const uploadSchema = z
   })
   .strict()
   .refine((d) => d.datei !== undefined || d.file !== undefined, {
-    message: "Die Datei fehlt: bitte als PDF im Feld datei (oder file) mitschicken.",
+    message: "Die Datei fehlt: bitte im Feld datei (oder file) mitschicken.",
     path: ["datei"],
   })
   .refine((d) => d.datei === undefined || d.file === undefined, {
@@ -180,7 +183,12 @@ export const EXTERNAL_INVOICE_ROUTES: ApiRoute[] = [
       "Die Datei wartet in Haben auf der Seite Rechnungen unter „Zu übernehmen“; übernommen und gebucht wird dort nach der Prüfung, die API bucht nichts. " +
       "Dieselbe Datei ein zweites Mal liefert den vorhandenen Eintrag mit 200, auch wenn er schon übernommen oder verworfen ist.",
     requestBody: "ExternalInvoiceUpload",
-    multipart: { limit: UPLOAD_LIMIT, fields: ["datei", "file"], mediaTypes: ["application/pdf", "application/xml", "text/xml"], formats: "PDF oder E-Rechnung als XML" },
+    multipart: {
+      limit: UPLOAD_LIMIT,
+      fields: ["datei", "file"],
+      mediaTypes: ["application/pdf", "application/xml", "text/xml"],
+      formats: "PDF oder E-Rechnung als XML",
+    },
     responses: {
       201: { schema: "ExternalInvoice", description: "Abgelegt; Location zeigt auf den Stand" },
       200: { schema: "ExternalInvoice", description: "Diese Datei liegt schon in Haben; der Eintrag bleibt, wie er ist" },

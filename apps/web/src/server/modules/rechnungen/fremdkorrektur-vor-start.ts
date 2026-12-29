@@ -113,7 +113,9 @@ export async function leseKorrekturVorStart(file: { bytes: Uint8Array; filename:
   assertOriginal(file.bytes);
   const read = await readEInvoice(file).catch(() => null);
   if (!read)
-    throw new InvoiceError("Ein Storno oder eine Korrektur zu einer Rechnung vor dem Start übernimmt Haben nur aus einer E-Rechnung (ZUGFeRD im PDF oder XML-Datei).");
+    throw new InvoiceError(
+      "Ein Storno oder eine Korrektur zu einer Rechnung vor dem Start übernimmt Haben nur aus einer E-Rechnung (ZUGFeRD im PDF oder XML-Datei).",
+    );
   return read;
 }
 

@@ -35,7 +35,7 @@ Gibt es zum Käufernamen eigene Kontakte, bleibt die Rechnung unter **Zu überne
 
 ### Buchung und Mahnung
 
-Gebucht wird wie nach dem Formular; Forderung und offener Posten gehören dem Sammelkontakt. Der tatsächliche Käufer steht im Original-PDF, das unverändert bleibt.
+Gebucht wird wie nach dem Formular; Forderung und offener Posten gehören dem Sammelkontakt. Der tatsächliche Käufer steht im Original, das unverändert bleibt.
 
 Storno, Korrektur und Mahnung aus Haben nennen den Sammelkontakt als Empfänger, nicht den Käufer. Storno und Korrektur erstellst du im Shop und [übernimmst](rechnungen-fremdsystem-storno.md) sie, Mahnungen schreibst du im Shop oder von Hand.
 
@@ -45,7 +45,7 @@ Verkaufst du an Privatkunden in anderen EU-Ländern, leg je Land einen eigenen S
 
 ## Erhaltene Gutschrift
 
-Rechnet ein Kunde mit einer **Gutschrift** ab ([Gutschriftverfahren](https://www.gesetze-im-internet.de/ustg_1980/__14.html), § 14 Abs. 2 Satz 5 UStG), ist sie deine Ausgangsrechnung: Erlös und Umsatzsteuer stehen dir zu, Nummer und PDF bleiben die des Kunden.
+Rechnet ein Kunde mit einer **Gutschrift** ab ([Gutschriftverfahren](https://www.gesetze-im-internet.de/ustg_1980/__14.html), § 14 Abs. 2 Satz 5 UStG), ist sie deine Ausgangsrechnung: Erlös und Umsatzsteuer stehen dir zu, Nummer und Original bleiben die des Kunden.
 
 Eine Gutschrift des Lieferanten an dich (Aufwandsminderung) bleibt ein Beleg.
 

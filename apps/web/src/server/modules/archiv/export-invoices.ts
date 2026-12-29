@@ -10,8 +10,6 @@ import { archivePdf, archiveXml } from "./export-erzeugte-pdf.ts";
 
 // Rechnungen und Angebote des Jahresarchivs, jeweils mit ihren Anhängen
 
-const encoder = new TextEncoder();
-
 const KIND_LABELS: Record<string, string> = {
   rechnung: "Rechnung",
   gutschrift: "Gutschrift",
