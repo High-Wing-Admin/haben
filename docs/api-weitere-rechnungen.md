@@ -18,7 +18,7 @@ curl -s -X POST "$HABEN/rechnungen/extern" -H "Authorization: Bearer $TOKEN" -F 
   -F 'angaben={"number":"SHOP-1042","issueDate":"2026-11-30","dueDate":"2026-12-14","contactId":"7d1e…","taxes":[{"rate":1900,"net":10000,"tax":1900}]}'
 ```
 
-- **Datei:** ein PDF oder eine XRechnung (CII oder UBL) je Anfrage im Feld `datei` oder `file`, höchstens 20 MB; alles andere ergibt `415`, auch XML, das keine E-Rechnung ist. Ist oder enthält die Datei eine E-Rechnung, liest Haben die Angaben daraus.
+- **Datei:** ein PDF oder eine E-Rechnung in XML (CII oder UBL) je Anfrage im Feld `datei` oder `file`, höchstens 20 MB; alles andere ergibt `415`, auch XML, das keine E-Rechnung ist. Ist oder enthält die Datei eine E-Rechnung, liest Haben die Angaben daraus.
 - **Angaben** (optional, JSON im Feld `angaben`) füllen das Formular für ein PDF ohne E-Rechnung vor:
 
     - `number`, `issueDate`, `dueDate`, `serviceFrom`, `serviceTo`, `contactId`, `taxTreatment`; `contactId` darf auch ein [Sammelkontakt](rechnungen-fremdsystem-kunden.md#sammelkontakt-für-privatkunden) sein (`isSammelkontakt` bei `/kontakte`, nur für Kunden);

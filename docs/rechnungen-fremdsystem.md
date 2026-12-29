@@ -34,9 +34,9 @@ Trägt die Datei eine E-Rechnung, schlägt Haben Nummer, Datum, Fälligkeit, Lei
 
 ### E-Rechnung ohne PDF
 
-Schreibt dein Programm nur XML (XRechnung als CII oder UBL), übernimmst du die Datei selbst, auch ein Storno, eine Korrektur oder eine Gutschrift. Gebucht wird wie mit PDF. Haben bewahrt die XML-Datei unverändert auf und zeigt die [Angaben aus ihr](belege-e-rechnung.md#e-rechnung-ansehen); heruntergeladen, verschickt und archiviert wird die Datei selbst.
+Schreibt dein Programm nur XML (XRechnung oder eine andere E-Rechnung nach EN 16931, CII oder UBL), übernimmst du die Datei selbst, auch ein Storno, eine Korrektur oder eine Gutschrift. Gebucht wird wie mit PDF. Haben bewahrt die XML-Datei unverändert auf und zeigt die [Angaben aus ihr](belege-e-rechnung.md#e-rechnung-ansehen); heruntergeladen, verschickt und archiviert wird die Datei selbst. Stornierst, korrigierst oder kopierst du sie in Haben, gilt das Format des Kunden wie bei einem neuen Entwurf.
 
-Die Profile MINIMUM und BASIC-WL sind keine E-Rechnung und brauchen das PDF. Die Suche findet eine solche Rechnung über Nummer und Kunde, nicht über den Inhalt der Datei.
+Die Profile MINIMUM und BASIC-WL sind keine E-Rechnung und brauchen das PDF. Die Suche findet sie wie andere Rechnungen, nur nicht über Text aus der Datei.
 
 ### Kostenstellen
 
@@ -86,7 +86,7 @@ Ist keine eindeutig, nennt Haben nur die Gründe; übernimm sie dann mit **Alle 
 
 ## Beim Übernehmen
 
-### Das PDF daneben
+### Die Datei daneben
 
 Sobald die Datei gewählt ist, steht sie neben dem Formular in derselben Seitenansicht [wie ein Beleg](belege-pruefen.md#vorschau-und-ansicht), nur ohne Wort übernehmen und Fundstellen, auch bei Storno, Korrektur und **Zu übernehmen**; gespeichert oder gebucht ist dabei noch nichts.
 
@@ -111,7 +111,7 @@ Liegt dieselbe Datei noch als offener Beleg unter **Belege**, ist er danach **Ab
 
 Kommt die Datei erst nach der Übernahme als Beleg herein, bleibt er offen: Leg ihn unter **⋯ › Ablegen — kein Buchungsbeleg** ab oder lösche ihn.
 
-Die [Schnellsuche](suche.md#was-sie-findet) und die Rechnungsliste finden auch Text im Original-PDF, nicht in einer XML-Datei. Für bereits übernommene Rechnungen liest Haben den Text nach dem Update schrittweise im Hintergrund aus.
+Die [Schnellsuche](suche.md#was-sie-findet) und die Rechnungsliste finden auch Text im Original-PDF. Für bereits übernommene Rechnungen liest Haben den Text nach dem Update schrittweise im Hintergrund aus.
 
 ## Steuer und Prüfungen
 
