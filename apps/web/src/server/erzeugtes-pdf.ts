@@ -1,3 +1,4 @@
+import { xmlBytes } from "@haben/dokumente";
 import { lockFileUse } from "./db/file-in-use.ts";
 import type { Tx } from "./db/index.ts";
 import { loadFile, sha256Of, storeFile } from "./storage.ts";
@@ -27,10 +28,11 @@ export async function generatedPdf(pdf: Uint8Array | null, sha256: string | null
 
 /**
  * Das XML einer Rechnung: Ist die Datei selbst das Original (#4203), ihre Bytes aus dem Speicher, sonst der gespeicherte Text
+ * als Datei mit passender Kodierungsangabe (xmlBytes)
  */
 export async function invoiceXml(row: { xml: string | null; xmlFileSha256: string | null }): Promise<Buffer | null> {
   if (row.xmlFileSha256) return loadFile(row.xmlFileSha256);
-  return row.xml ? Buffer.from(row.xml) : null;
+  return row.xml ? Buffer.from(xmlBytes(row.xml)) : null;
 }
 
 /** Das festgeschriebene PDF als Anhang einer E-Mail; die Aufrufer laden nur Zeilen mit PDF oder SHA-256 */

@@ -109,7 +109,7 @@ export async function loadInvoice(id: string) {
 
 /** PDF und bei XRechnung das XML; nur für festgeschriebene Rechnungen (loadInvoice), die eine Nummer haben */
 export async function invoiceAttachments(invoice: typeof schema.invoices.$inferSelect & { number: string }) {
-  const attachments: { filename: string; content: Buffer | string; contentType: string }[] = [];
+  const attachments: { filename: string; content: Buffer; contentType: string }[] = [];
   const pdf = await generatedPdf(invoice.pdf, invoice.pdfSha256);
   if (pdf) attachments.push({ filename: invoiceFilename(invoice, "pdf"), content: pdf, contentType: "application/pdf" });
   // ZUGFeRD trägt das XML im PDF; XRechnung braucht es als eigene Datei

@@ -6,6 +6,7 @@ import { eingaengeUebertragen, fehlgeschlageneEingaenge, offeneEingaenge } from 
 import { archiveTargetSummary, loadArchiveTarget, zielGilt, type ArchiveTarget } from "./einstellungen.ts";
 import { MAX_VERSUCHE, schonAlsEingang, speichern, weitergeben, type AblageErgebnis, type Auswahl } from "./protokoll.ts";
 import { invoiceXml, generatedPdf } from "../../erzeugtes-pdf.ts";
+import { sha256Of } from "../../storage.ts";
 
 /*
  * Ablage festgeschriebener Rechnungen: Haben schickt jede ab `since` festgeschriebene Rechnung, Stornorechnung und
@@ -29,7 +30,6 @@ type Kandidat = Pick<typeof schema.invoices.$inferSelect, "id" | "kind" | "varia
   pdf: Buffer | null;
   pdfSha256: string | null;
   xml: string | null;
-  xmlSha256: string | null;
   xmlFileSha256: string | null;
   /** Verkäufer, wie er auf der Rechnung steht */
   seller: Pick<Seller, "name"> | null;
@@ -54,9 +54,12 @@ function dateiname(invoice: Kandidat, sha256: string | null, extension: "pdf" | 
 export async function fileFor(invoice: Kandidat, choice: ArchiveTarget["file"]) {
   // Ohne PDF (#4203) geht die XML-Datei auch dann hinaus, wenn das Archiv sonst PDF bekommt
   const xmlOriginal = invoice.format !== "zugferd" && (choice === "original" || invoice.xmlFileSha256 !== null);
-  const sha256 = invoice.xmlFileSha256 ?? invoice.xmlSha256;
-  const xml = xmlOriginal && sha256 ? await invoiceXml(invoice) : null;
-  if (xml && sha256) return { bytes: new Uint8Array(xml), filename: dateiname(invoice, sha256, "xml"), mimeType: "application/xml", sha256 };
+  const xml = xmlOriginal ? await invoiceXml(invoice) : null;
+  if (xml) {
+    // Prüfwert der gesendeten Bytes: Bei einer übernommenen Rechnung können sie vom gespeicherten Text abweichen (xmlBytes)
+    const sha256 = sha256Of(xml);
+    return { bytes: new Uint8Array(xml), filename: dateiname(invoice, sha256, "xml"), mimeType: "application/xml", sha256 };
+  }
   const pdf = await generatedPdf(invoice.pdf, invoice.pdfSha256);
   if (pdf && invoice.pdfSha256)
     return { bytes: new Uint8Array(pdf), filename: dateiname(invoice, invoice.pdfSha256, "pdf"), mimeType: "application/pdf", sha256: invoice.pdfSha256 };
@@ -80,7 +83,6 @@ async function kandidaten(target: ArchiveTarget, auswahl: Auswahl): Promise<Kand
       pdf: i.pdf,
       pdfSha256: i.pdfSha256,
       xml: i.xml,
-      xmlSha256: i.xmlSha256,
       xmlFileSha256: i.xmlFileSha256,
       seller: i.seller,
       previous: { filename: d.filename, sha256: d.sha256 },

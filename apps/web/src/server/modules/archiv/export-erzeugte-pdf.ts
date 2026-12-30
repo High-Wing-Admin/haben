@@ -19,7 +19,10 @@ export async function archivePdf(
   }
 }
 
-/** Das XML einer Rechnung; eine fehlende oder beschädigte Originaldatei hält den Export nicht auf */
+/**
+ * Das XML einer Rechnung; eine fehlende oder beschädigte Originaldatei hält den Export nicht auf. Ohne Original ohne xmlBytes:
+ * Die Datei muss zum SHA-256 in der rechnungen.csv passen, das Original steckt im PDF daneben
+ */
 export async function archiveXml(
   row: { xml: string | null; xmlFileSha256: string | null } | undefined,
   label: string,
@@ -27,7 +30,8 @@ export async function archiveXml(
 ): Promise<Buffer | null> {
   if (!row) return null;
   try {
-    return await invoiceXml(row);
+    if (row.xmlFileSha256) return await invoiceXml(row);
+    return row.xml ? Buffer.from(row.xml) : null;
   } catch (error) {
     problems.push(`${label}: XML nicht lesbar – ${error instanceof Error ? error.message : String(error)}`);
     return null;
