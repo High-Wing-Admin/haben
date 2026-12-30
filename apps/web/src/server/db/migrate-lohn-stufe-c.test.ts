@@ -122,7 +122,7 @@ describe.skipIf(!testDatabaseUrl)("Migration: Lohn Stufe C im Bestand (Postgres)
     // ihren Positionen, 0617 wieder zwei (invoices und quotes), das Fahrtenbuch eins (#1092), 0662 eins für das Artikelbild an Angeboten,
     // 0674 eins für eigene Erlöskonten (#1281), 0675 eins für die Kaution (#1664), der Privatanteil des Fahrtenbuchs eins (#1092)
     // 0688 zwei für die Referenzen (invoices und quotes, #688)
-    // 0691 eins für die laufenden Positionen im Angebot (#4218) und 0700 eins für das XML-Original an Rechnungen (#4203).
+    // 0691 eins für die laufenden Positionen im Angebot (#4218) und 0704 eins für das XML-Original an Rechnungen (#4203).
     // Bestand und bisherige Audit-Kette bleiben gleich.
     const nachher = await stand();
     expect(nachher.kette.slice(0, vorher.kette.length)).toEqual(vorher.kette);
