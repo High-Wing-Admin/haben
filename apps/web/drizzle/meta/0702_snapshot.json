@@ -1,5 +1,5 @@
 {
-  "id": "11c45025-60dd-4eb2-a779-0b800b490f6b",
+  "id": "fe02cb90-5a78-4402-89c7-6265d734c48a",
   "prevId": "0238c8cc-57e8-47ac-b96a-224a692aa83f",
   "version": "7",
   "dialect": "postgresql",
@@ -12511,6 +12511,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "dienstwagen": {
+          "name": "dienstwagen",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "krankenversicherung": {
           "name": "krankenversicherung",
           "type": "text",
@@ -17464,12 +17470,6 @@
         },
         "xml_sha256": {
           "name": "xml_sha256",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "xml_file_sha256": {
-          "name": "xml_file_sha256",
           "type": "text",
           "primaryKey": false,
           "notNull": false
