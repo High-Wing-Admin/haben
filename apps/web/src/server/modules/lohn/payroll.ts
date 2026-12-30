@@ -63,7 +63,14 @@ export function berechne(
   const mitarbeiter = payslipMitarbeiter(e);
   const fehler = stammdatenFehler(mitarbeiter);
   if (fehler) return { ok: false, grund: "ungueltig", meldung: fehler, mitarbeiter };
-  const r = lohnabrechnung({ jahr: year, monat: month, stammdaten: mitarbeiter.lohn, bundesland: land, ...(entgelt ? { entgelt } : {}) });
+  const r = lohnabrechnung({
+    jahr: year,
+    monat: month,
+    stammdaten: mitarbeiter.lohn,
+    geburtsdatum: mitarbeiter.geburtsdatum,
+    bundesland: land,
+    ...(entgelt ? { entgelt } : {}),
+  });
   return r.ok ? { ...r, hinweise: [...hinweiseZuStammdaten(mitarbeiter), ...r.hinweise], mitarbeiter } : { ...r, mitarbeiter };
 }
 
