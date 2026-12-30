@@ -5034,6 +5034,20 @@
       "when": 1798822804216,
       "tag": "0718_mail_auftragsbestaetigung",
       "breakpoints": true
+    },
+    {
+      "idx": 719,
+      "version": "7",
+      "when": 1798826681276,
+      "tag": "0719_anlage_im_bau",
+      "breakpoints": true
+    },
+    {
+      "idx": 720,
+      "version": "7",
+      "when": 1798826686579,
+      "tag": "0720_anlage_im_bau_trigger",
+      "breakpoints": true
     }
   ]
 }
