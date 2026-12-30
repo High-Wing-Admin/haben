@@ -120,7 +120,7 @@ describe.skipIf(!testDatabaseUrl)("Lohnabrechnung (Postgres)", () => {
   });
 
   // Dieser und die folgenden hinter dem ersten Test: dessen Audit-Log erwartet nur seinen eigenen Mitarbeiter
-  it("rechnet einen Geschäftsführer ab 64 mit dem Altersentlastungsbetrag nach seinem Geburtsdatum (§ 24a EStG)", async () => {
+  it("rechnet einen Geschäftsführer, der das 64. Lebensjahr vor Jahresbeginn vollendet hat, mit dem Altersentlastungsbetrag (§ 24a EStG)", async () => {
     const id = await lohn.saveEmployee(actor, null, { ...GGF, geburtsdatum: "1960-05-17" });
     expect(await lohn.abrechnen(actor, oktober)).toEqual({ angelegt: 1, fehler: [] });
     const [p] = await payslipsOf(id);
@@ -360,6 +360,17 @@ describe.skipIf(!testDatabaseUrl)("Lohnabrechnung (Postgres)", () => {
     const [september, oktoberEntwurf] = await sql<{ id: string }[]>`select id from payslips where employee_id = ${id} order by month`;
     await expect(sql`update payslips set month = 10 where id = ${september!.id}`).rejects.toThrow(/schon eine Abrechnung/);
     await expect(sql`update payslips set replaces_id = ${september!.id} where id = ${oktoberEntwurf!.id}`).rejects.toThrow(/keine stornierte Abrechnung/);
+  });
+
+  it("schreibt keinen Entwurf fest, den Haben vor einem Update anders gerechnet hat", async () => {
+    const id = await lohn.saveEmployee(actor, null, { ...GGF, geburtsdatum: "1960-05-17" });
+    await lohn.abrechnen(actor, oktober);
+    const [p] = await payslipsOf(id);
+    // So stand der Entwurf da, bevor Haben den Altersentlastungsbetrag kannte
+    await sql`update payslips set lohnsteuer = 128933 where id = ${p!.id}`;
+    await expect(lohn.festschreiben(actor, { id: p!.id }, heute)).rejects.toThrow(/anderes Ergebnis.*nach einem Update.*neu berechnen/);
+    const [danach] = await payslipsOf(id);
+    expect(danach!.locked_at).toBeNull();
   });
 
   it("schreibt keinen Entwurf fest, der mit einem anderen Bundesland gerechnet ist", async () => {
