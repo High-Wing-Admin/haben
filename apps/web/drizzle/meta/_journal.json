@@ -4905,8 +4905,22 @@
     {
       "idx": 700,
       "version": "7",
-      "when": 1798553346552,
-      "tag": "0700_rechnung_xml_original",
+      "when": 1798583608405,
+      "tag": "0700_belege_mail_abhaken",
+      "breakpoints": true
+    },
+    {
+      "idx": 701,
+      "version": "7",
+      "when": 1798583623077,
+      "tag": "0701_belege_mail_abhaken_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 702,
+      "version": "7",
+      "when": 1798609157424,
+      "tag": "0702_rechnung_xml_original",
       "breakpoints": true
     }
   ]
