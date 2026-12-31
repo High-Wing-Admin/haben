@@ -686,6 +686,7 @@ test("Sammelkontakt: Der Empfänger steht in Rückfrage, Liste und Suche hinter 
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText("Gespeichert.")).toBeVisible();
 
+  const kontaktPfad = new URL(page.url()).pathname;
   await formularOeffnen(page);
   await datei(page, "FS-4484.pdf", await fremdesPdf(page, "FS-4484"));
   await angabenEintragen("FS-4484");
@@ -699,6 +700,34 @@ test("Sammelkontakt: Der Empfänger steht in Rückfrage, Liste und Suche hinter 
   await dialog.getByRole("button", { name: "Übernehmen", exact: true }).click();
   await page.waitForURL(/rechnungen\/[0-9a-f-]{36}$/);
   await expect(page.locator("section[aria-labelledby=facts-heading]")).toContainText("Webshop-Kunden (Erika Muster)");
+
+  // Der Name reicht weder zum Mahnen noch für einen Ratenbrief. Eine gemeinsame Übersicht fehlt am Kontakt (#4485).
+  const id = page.url().split("/").at(-1);
+  await gehe(page, kontaktPfad);
+  await expect(page.getByRole("link", { name: "Rechnung schreiben" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Offene Rechnungen senden" })).toHaveCount(0);
+  // Nach einer Umstellung bleibt auch der Link zum Versandverlauf gesperrt, solange noch Empfänger am offenen Beleg stehen.
+  await mitDatenbank(async (sql) => {
+    await sql`insert into mail_log (contact_id, kind, recipient, subject, ok)
+      select id, 'uebersicht', 'shop@example.com', 'Frühere Übersicht', true from contacts where name = 'Webshop-Kunden'`;
+  });
+  const sammelkontakt = page.getByLabel("Sammelkontakt", { exact: true });
+  await sammelkontakt.uncheck();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByText("Gespeichert.")).toBeVisible();
+  await page.reload();
+  await expect(sammelkontakt).not.toBeChecked();
+  await expect(page.getByRole("link", { name: /Gesendete Übersichten|Offene Rechnungen senden/ })).toHaveCount(0);
+  await sammelkontakt.check();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByText("Gespeichert.")).toBeVisible();
+  for (const pfad of [`/rechnungen/mahnwesen/${id}`, `/rechnungen/${id}/raten`]) {
+    await gehe(page, pfad);
+    if (pfad.includes("mahnwesen")) await expect(page.locator(".page-head").getByRole("link", { name: "Mahnwesen" })).toBeVisible();
+    await expect(page.getByText(/im Shop oder von Hand/)).toBeVisible();
+    await expect(page.getByText(/vollständige Anschrift des Empfängers/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Zurück zur Rechnung" })).toHaveAttribute("href", `/rechnungen/${id}`);
+  }
 
   await gehe(page, "/rechnungen");
   const zeile = page.locator("a.table-row").filter({ hasText: "FS-4484" });
