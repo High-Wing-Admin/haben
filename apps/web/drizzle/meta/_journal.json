@@ -5013,6 +5013,20 @@
       "when": 1798809213386,
       "tag": "0715_lieferschein_einleitung",
       "breakpoints": true
+    },
+    {
+      "idx": 716,
+      "version": "7",
+      "when": 1798810374773,
+      "tag": "0716_dauerfrist_vorschlag",
+      "breakpoints": true
+    },
+    {
+      "idx": 717,
+      "version": "7",
+      "when": 1798810382309,
+      "tag": "0717_dauerfrist_vorschlag_trigger",
+      "breakpoints": true
     }
   ]
 }
