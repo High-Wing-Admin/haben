@@ -2,6 +2,7 @@
 
 import {
   aufRechtsformAngeboten,
+  direktMitKostenstelle,
   learnedDirectBooking,
   type DirectSuggestion,
   type GelernteKostenstellen,
@@ -128,7 +129,9 @@ async function allocationHistory(by: "iban" | "name", keys: string[], kontenrahm
         ? { kategorie: r.category as DirektKategorie, steuersatz: r.tax_rate, ...(ownAccount ? { ownAccount } : {}) }
         : undefined;
     const value = { kind: r.kind, ...(kategorie ? { kategorie } : ownAccount ? { ownAccount } : {}) };
-    result.set(r.key, { ...entry, kinds: mitBankkonto(entry.kinds, value, r, gelernteKosten(r, sphaeren)) });
+    // Kostenstellen an Privatem sind freiwillig (#4523) und sagen nichts über die nächste Buchung
+    const kosten = direktMitKostenstelle(r.kind) ? gelernteKosten(r, sphaeren) : null;
+    result.set(r.key, { ...entry, kinds: mitBankkonto(entry.kinds, value, r, kosten) });
   }
   return result;
 }
