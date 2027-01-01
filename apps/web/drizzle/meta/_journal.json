@@ -5006,6 +5006,13 @@
       "when": 1798798391655,
       "tag": "0714_buchungsregeln_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 715,
+      "version": "7",
+      "when": 1798809213386,
+      "tag": "0715_lieferschein_einleitung",
+      "breakpoints": true
     }
   ]
 }
