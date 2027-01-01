@@ -86,6 +86,7 @@ export { supplierSuggestion, type SupplierSuggestion } from "./lieferantenvorsch
 export {
   belegKategorie,
   einzigePosition,
+  ganzPrivat,
   istEntnahme,
   loadPositionen,
   positionenAusBeleg,
