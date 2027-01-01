@@ -5027,6 +5027,13 @@
       "when": 1798810382309,
       "tag": "0717_dauerfrist_vorschlag_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 718,
+      "version": "7",
+      "when": 1798822804216,
+      "tag": "0718_mail_auftragsbestaetigung",
+      "breakpoints": true
     }
   ]
 }
